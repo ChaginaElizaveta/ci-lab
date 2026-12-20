@@ -27,6 +27,9 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,5 +42,5 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
-      - name: Test
-        run: dotnet test --no-restore --configuration Release
+      - name: Test (${{ matrix.configuration }})
+        run: dotnet test --no-restore --configuration ${{ matrix.configuration }}
