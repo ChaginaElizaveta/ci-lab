@@ -1,0 +1,35 @@
+name: Build and Publish Artifacts
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build (${{ matrix.configuration }})
+        run: dotnet build --no-restore --configuration ${{ matrix.configuration }} --output ./build-output/${{ matrix.configuration }}
+
+      - name: Test (${{ matrix.configuration }})
+        run: dotnet test --no-build --configuration ${{ matrix.configuration }}
+
+      - name: Upload build artifacts (${{ matrix.configuration }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts-${{ matrix.configuration }}
+          path: ./build-output/${{ matrix.configuration }}
