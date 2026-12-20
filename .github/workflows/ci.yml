@@ -44,3 +44,21 @@ jobs:
 
       - name: Test (${{ matrix.configuration }})
         run: dotnet test --no-restore --configuration ${{ matrix.configuration }}
+
+  analyze:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Run code analysis
+        run: dotnet build --no-restore --configuration Release /p:TreatWarningsAsErrors=false /p:RunAnalyzers=true
